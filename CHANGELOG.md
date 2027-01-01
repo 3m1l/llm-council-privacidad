@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1
+
+- Trigger phrases in Spanish added to the description.
+- If sub-agents are not available, the skill says so and runs the advisors one at a time.
+- Checklist before presenting: every advisor has both closing lines, the Outsider gets only the decision, and the verdict has all seven sections.
+- Note: the 2.0.1 prompt changes do not by themselves prevent the Outsider from receiving context; that was seen in testing.
+
 ## 2.0.0
 
 - Outsider advisor receives only the decision statement, without file context or personal details.

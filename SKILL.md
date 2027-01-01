@@ -3,14 +3,14 @@
 name: llm-council-privacidad
 
 
-description: "Run any question, idea, or decision through a council of 5 AI advisors who independently analyze it, peer-review each other anonymously, and synthesize a final verdict. Based on Karpathy's LLM Council methodology. MANDATORY TRIGGERS: 'council this', 'run the council', 'war room this', 'pressure-test this', 'stress-test this', 'debate this'. STRONG TRIGGERS (use when combined with a real decision or tradeoff): 'should I X or Y', 'which option', 'what would you do', 'is this the right move', 'validate this', 'get multiple perspectives', 'I can't decide', 'I'm torn between'. Do NOT trigger on simple yes/no questions, factual lookups, or casual 'should I' without a meaningful tradeoff (e.g. 'should I use markdown' is not a council question). DO trigger when the user presents a genuine decision with stakes, multiple options, and context that suggests they want it pressure-tested from multiple angles."
+description: "Run any question, idea, or decision through a council of 5 AI advisors who independently analyze it, peer-review each other anonymously, and synthesize a final verdict. Based on Karpathy's LLM Council methodology. MANDATORY TRIGGERS: 'council this', 'run the council', 'war room this', 'pressure-test this', 'stress-test this', 'debate this', 'pasalo por el consejo', 'analiza esta decision', 'analizá esta decisión'. STRONG TRIGGERS (use when combined with a real decision or tradeoff): 'should I X or Y', 'which option', 'what would you do', 'is this the right move', 'validate this', 'get multiple perspectives', 'I can't decide', 'I'm torn between', 'qué me conviene', 'X o Y'. Do NOT trigger on simple yes/no questions, factual lookups, or casual 'should I' without a meaningful tradeoff (e.g. 'should I use markdown' is not a council question). DO trigger when the user presents a genuine decision with stakes, multiple options, and context that suggests they want it pressure-tested from multiple angles."
 
 ---
 
 
 # LLM Council
 
-**Version 2.0.0.** See CHANGELOG.md.
+**Version 2.0.1.** See CHANGELOG.md.
 
 
 You ask one AI a question, you get one answer. That answer might be great. It might be mid. You have no way to tell because you only saw one perspective.
@@ -169,7 +169,7 @@ Ask the user which mode to use if the question looks important enough to justify
 ### step 2: convene the council (5 sub-agents in parallel)
 
 
-Spawn all 5 advisors simultaneously as sub-agents. Each gets:
+Spawn all 5 advisors simultaneously as sub-agents. If sub-agents are not available in this environment, say so in the first line of the output and run the advisors one at a time, with no shared context between them. Each gets:
 
 
 1. Their advisor identity and thinking style (from the descriptions above)
@@ -456,6 +456,11 @@ Format the output as:
 {content}
 ```
 
+
+Before presenting, check all of this and fix anything missing:
+- Every advisor response ends with both "Key assumption" and "What would change my mind".
+- The Outsider's prompt contains only item 1 of the framed question.
+- The verdict has all seven sections, including Missing Data and How to Check in 2 to 4 Weeks.
 
 Keep it scannable. Use bullet points. Include the before/after examples where relevant.
 
