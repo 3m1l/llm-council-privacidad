@@ -17,10 +17,12 @@ Escribí una frase como `pasalo por el consejo`, `analizá esta decisión` o `qu
 
 Por defecto, cada sesión hace **7 llamadas a sub-agentes** (5 asesores, 1 revisor y 1 presidente). El modo completo hace **11** (con 5 revisores) y se usa solo para decisiones de mucho costo. El skill indica el modo antes de correr y pide confirmación si la pregunta no lo justifica.
 
-**Ejemplo:**
+**Ejemplos:**
 
 ```
-Pasalo por el consejo: ¿lanzo un single ahora o espero a tener un EP de 3 temas?
+Pasalo por el consejo: ¿contrato un diseñador freelance o lo hago yo?
+Analizá esta decisión: ¿cambio de proveedor de hosting ahora o espero a fin de año?
+¿Qué me conviene: invertir en publicidad o en mejorar el producto?
 ```
 
 El skill arma el encuadre con los datos que le diste, corre los cinco asesores, los revisa entre sí y devuelve un veredicto con acuerdos, desacuerdos, puntos ciegos, una recomendación, un primer paso, los datos que faltan y una forma de medir el resultado en 2 a 4 semanas.
