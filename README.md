@@ -13,9 +13,9 @@ Ni Ole Lehmann ni Andrej Karpathy respaldan esta versión ni participaron en sus
 
 ## Uso
 
-Escribí una frase como `council this`, `stress-test this` o `should I X or Y` con una decisión que tenga costo si te equivocás.
+Escribí una frase como `pasalo por el consejo`, `analizá esta decisión` o `qué me conviene` con una decisión que tenga costo si te equivocás. Las frases en inglés del original (`council this`, `stress-test this`, `should I X or Y`) también funcionan.
 
-Cada sesión hace **11 llamadas a sub-agentes** (5 asesores, 5 revisores y 1 presidente). El skill avisa antes de correr si la pregunta no lo justifica.
+Por defecto, cada sesión hace **7 llamadas a sub-agentes** (5 asesores, 1 revisor y 1 presidente). El modo completo hace **11** (con 5 revisores) y se usa solo para decisiones de mucho costo. El skill indica el modo antes de correr y pide confirmación si la pregunta no lo justifica.
 
 **Limitación importante:** los cinco asesores son el mismo modelo con instrucciones distintas. Que coincidan no es evidencia independiente. Su valor es forzar contraargumentos.
 
@@ -39,7 +39,7 @@ Antes de usarlo con datos de clientes, revisá qué archivos entran al contexto.
 - Sub-agentes sin acceso a archivos ni herramientas.
 - Eliminada la contradicción entre "no generar HTML" y "hacer el HTML claro": el veredicto va solo al chat.
 - Transcripciones desactivadas por defecto; no se crean carpetas sin preguntar.
-- Aviso de costo (11 llamadas) y de limitación del método.
+- Aviso de costo (7 llamadas por defecto, 11 en modo completo) y de limitación del método.
 - Quitado el límite de "30 segundos", que no era verificable.
 
 ## Licencia
