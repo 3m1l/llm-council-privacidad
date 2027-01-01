@@ -1,6 +1,6 @@
 ---
 
-name: llm-council
+name: llm-council-privacidad
 
 
 description: "Run any question, idea, or decision through a council of 5 AI advisors who independently analyze it, peer-review each other anonymously, and synthesize a final verdict. Based on Karpathy's LLM Council methodology. MANDATORY TRIGGERS: 'council this', 'run the council', 'war room this', 'pressure-test this', 'stress-test this', 'debate this'. STRONG TRIGGERS (use when combined with a real decision or tradeoff): 'should I X or Y', 'which option', 'what would you do', 'is this the right move', 'validate this', 'get multiple perspectives', 'I can't decide', 'I'm torn between'. Do NOT trigger on simple yes/no questions, factual lookups, or casual 'should I' without a meaningful tradeoff (e.g. 'should I use markdown' is not a council question). DO trigger when the user presents a genuine decision with stakes, multiple options, and context that suggests they want it pressure-tested from multiple angles."
@@ -9,6 +9,8 @@ description: "Run any question, idea, or decision through a council of 5 AI advi
 
 
 # LLM Council
+
+**Version 2.0.0.** See CHANGELOG.md.
 
 
 You ask one AI a question, you get one answer. That answer might be great. It might be mid. You have no way to tell because you only saw one perspective.
@@ -55,7 +57,7 @@ Bad council questions:
 
 The council shines when there's genuine uncertainty and the cost of a bad call is high. If you already know the answer and just want validation, the council will likely tell you things you don't want to hear. That's the point.
 
-**Cost:** one council session makes 11 sub-agent calls (5 advisors, 5 reviewers, 1 chairman). Before running it, say so in one line and confirm the user wants it if the question looks like it doesn't need it.
+**Cost:** Quick mode makes 7 sub-agent calls (5 advisors, 1 reviewer, 1 chairman). Full mode makes 11. Before running either, say which one in one line, and confirm the user wants it if the question looks like it doesn't need it.
 
 
 ---
@@ -84,7 +86,7 @@ Looks for upside everyone else is missing. What could be bigger? What adjacent o
 
 ### 4. The Outsider
 
-Has zero context about you, your field, or your history. Responds purely to what's in front of them. This is the most underrated advisor. Experts develop blind spots. The Outsider catches the curse of knowledge: things that are obvious to you but confusing to everyone else.
+Has zero context about you, your field, or your history. Receives ONLY the decision statement, with no file context, no personal background and no redacted details. Responds purely to what's in front of them. This is the most underrated advisor. Experts develop blind spots. The Outsider catches the curse of knowledge: things that are obvious to you but confusing to everyone else.
 
 
 ### 5. The Executor
@@ -96,6 +98,11 @@ Only cares about one thing: can this actually be done, and what's the fastest pa
 
 
 ---
+
+
+## language
+
+Write the whole session in the user's language. If the user writes in Spanish, the framed question, advisor responses, reviews and verdict are in Spanish. These instructions are in English only for maintenance.
 
 
 ## privacy and security rules (apply to every step)
@@ -126,7 +133,7 @@ When the user says "council this" (or any trigger phrase), do two things before 
 **A. Gather context (limited).** Apply the privacy rules above. Read `CLAUDE.md` or `claude.md` if present in the project root, plus any files the user explicitly named or attached. Stop after 3 files. If the question depends on a file you're not allowed to read or that isn't named, ask the user for it instead of searching.
 
 
-**B. Frame the question.** Take the user's raw question AND the enriched context and reframe it as a clear, neutral prompt that all five advisors will receive. The framed question should include:
+**B. Frame the question.** If the user states a preferred option, record it in the framed question as "the user leans toward X". The Contrarian must then argue against X first. Take the user's raw question AND the enriched context and reframe it as a clear, neutral prompt that all five advisors will receive. The framed question should include:
 
 
 1. The core decision or question
@@ -143,12 +150,21 @@ Don't add your own opinion. Don't steer it. But DO make sure each advisor has en
 
 If the question is too vague ("council this: my business"), ask one clarifying question. Just one. Then proceed.
 
+If key numbers are missing (budget, current metrics, deadlines), do not invent them. Write "unknown" in the framed question and let the chairman list them under "Missing data".
+
 
 Show the framed question to the user before convening the council if it contains any context from files. They can strike anything they don't want sent.
 
 
 Save the framed question for the transcript only if step 6 applies.
 
+
+### modes
+
+- **Quick (default):** 5 advisors, 1 reviewer, 1 chairman = 7 sub-agent calls.
+- **Full:** 5 advisors, 5 reviewers, 1 chairman = 11 sub-agent calls. Use it only for high-stakes decisions, and say so before running it.
+
+Ask the user which mode to use if the question looks important enough to justify Full.
 
 ### step 2: convene the council (5 sub-agents in parallel)
 
@@ -158,12 +174,16 @@ Spawn all 5 advisors simultaneously as sub-agents. Each gets:
 
 1. Their advisor identity and thinking style (from the descriptions above)
 
-2. The framed question
+2. The framed question. The Outsider receives only item 1 of the framed question (the decision statement), never the context in items 2 to 4.
 
 3. A clear instruction: respond independently. Do not hedge. Do not try to be balanced. Lean fully into your assigned perspective. If you see a fatal flaw, say it. If you see massive upside, say it. Your job is to represent your angle as strongly as possible. The synthesis comes later.
 
 
 Each advisor should produce a response of 150-300 words. Long enough to be substantive, short enough to be scannable.
+
+Each response must end with two lines:
+- **Key assumption:** the one assumption the advice depends on.
+- **What would change my mind:** one specific fact that would reverse the advice.
 
 
 **Sub-agent prompt template:**
@@ -197,7 +217,9 @@ Do not read files, run commands, or use tools. Work only from the text above.
 ```
 
 
-### step 3: peer review (5 sub-agents in parallel)
+### step 3: peer review (1 reviewer in Quick mode, 5 in Full mode)
+
+In Quick mode, one reviewer sees all five anonymized responses and answers the three questions below. In Full mode, run five reviewers as described.
 
 
 This is the step that makes the council more than just "ask 5 times." It's the core of Karpathy's insight.
@@ -206,7 +228,7 @@ This is the step that makes the council more than just "ask 5 times." It's the c
 Collect all 5 advisor responses. Anonymize them as Response A through E (randomize which advisor maps to which letter so there's no positional bias).
 
 
-Spawn 5 new sub-agents, one for each advisor. Each reviewer sees all 5 anonymized responses and answers three questions:
+In Full mode only, spawn 5 new sub-agents, one for each advisor. Each reviewer sees all 5 anonymized responses and answers three questions:
 
 
 1. Which response is the strongest and why? (pick one)
@@ -279,7 +301,7 @@ Do not read files, run commands, or use tools. Work only from the text above.
 ### step 4: chairman synthesis
 
 
-This is the final step. One agent gets everything: the original question, all 5 advisor responses (now de-anonymized so you can see which advisor said what), and all 5 peer reviews.
+This is the final step. One agent gets everything: the original question, all 5 advisor responses (now de-anonymized so you can see which advisor said what), and all peer reviews (1 in Quick mode, 5 in Full mode).
 
 
 The chairman's job is to produce the final council output. It follows this structure:
@@ -297,6 +319,12 @@ The chairman's job is to produce the final council output. It follows this struc
 4. **The recommendation** — a clear, actionable recommendation. Not "it depends." Not "consider both sides." A real answer. The chairman can disagree with the majority if the reasoning supports it.
 
 5. **The one thing you should do first** — a single concrete next step. Not a list of 10 things. One thing.
+
+6. **Missing data** — the facts that would change the recommendation, with the advisor that asked for each one.
+
+7. **How to check in 2 to 4 weeks** — one measurable signal that shows whether the recommendation worked.
+
+Tag every claim in the verdict as [SEGURO] (verifiable evidence), [PROBABLE] (strong inference) or [SUPOSICIÓN] (filling a gap). If most of the verdict is [SUPOSICIÓN], say so in the first line.
 
 
 **Chairman prompt template:**
@@ -378,6 +406,16 @@ Produce the council verdict using this exact structure:
 [A single concrete next step. Not a list. One thing.]
 
 
+## Missing Data
+
+[Facts that would change the recommendation. Name the advisor that asked for each.]
+
+
+## How to Check in 2 to 4 Weeks
+
+[One measurable signal that shows whether it worked.]
+
+
 Be direct. Don't hedge. The whole point of the council is to give the user clarity they couldn't get from a single perspective.
 
 Do not read files, run commands, or use tools. Work only from the text above.
@@ -410,6 +448,12 @@ Format the output as:
 
 ### The One Thing to Do First
 {content}
+
+### Missing Data
+{content}
+
+### How to Check in 2 to 4 Weeks
+{content}
 ```
 
 
@@ -429,6 +473,21 @@ Before saving, apply the redaction rules to the transcript.
 
 
 ---
+
+
+## test cases
+
+Use these to check that the skill triggers correctly after any change.
+
+Should trigger:
+- "Council this: lanzo un single ahora o espero a tener un EP de 3 temas?"
+- "Should I hire a VA or build an automation first?"
+- "Stress-test this: voy a cambiar todo el modelo de precios."
+
+Should not trigger:
+- "What's the capital of France?"
+- "Write me a tweet about our new single."
+- "Should I use markdown in this file?"
 
 
 ## example: counciling a product decision
@@ -484,4 +543,5 @@ Before saving, apply the redaction rules to the transcript.
 
 - **Don't council trivial questions.** If the user asks something with one right answer, just answer it. The council is for genuine uncertainty where multiple perspectives add value.
 
+- **Quick mode is the default.** Full mode costs 11 calls; most decisions do not need it.
 - **The verdict is the deliverable.** Keep it scannable in chat. Most users will scan the verdict, not read the full transcript.

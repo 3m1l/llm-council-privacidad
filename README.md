@@ -55,3 +55,10 @@ Esta sección es información general, no asesoramiento legal. Si necesitás una
 1. Descargá `SKILL.md` de este repositorio.
 2. Instalalo como skill de Claude siguiendo la documentación de Claude Code o Claude Cowork.
 3. Para mayor estabilidad, fijá la versión a un commit concreto en lugar de `main`, así no cambia sin que lo notes.
+
+## Versiones
+
+- **2.0.0** (actual): `SKILL.md` y `CHANGELOG.md`.
+- **1.0.0**: `versions/1.0.0/SKILL.md`, primera versión con privacidad y seguridad.
+
+Para instalar una versión fija, usá el commit correspondiente en lugar de `main`.
